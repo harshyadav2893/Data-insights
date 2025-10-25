@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card fade-in-up">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-upload"></i>
+            Upload Your Dataset
+        </h2>
+    </div>
+    
+    <form id="uploadForm" enctype="multipart/form-data">
+        <div class="upload-zone" id="uploadZone">
+            <div class="upload-icon">
+                <i class="fas fa-cloud-upload-alt"></i>
+            </div>
+            <h3>Drag & Drop your file here</h3>
+            <p class="upload-text">or click to browse</p>
+            <div class="supported-formats">
+                <span class="format-badge">CSV</span>
+                <span class="format-badge">XLSX</span>
+                <span class="format-badge">XLS</span>
+            </div>
+            <div id="fileName" class="file-name"></div>
+            <input type="file" id="fileInput" name="file" accept=".csv,.xlsx,.xls" hidden>
+        </div>
+        
+        <div class="text-center mt-3">
+            <button type="submit" class="btn" id="uploadBtn" disabled>
+                <i class="fas fa-magic"></i>
+                Analyze My Data
+            </button>
+        </div>
+    </form>
+    
+    <div id="uploadStatus" class="mt-3"></div>
+</div>
+
+<style>
+    .upload-zone {
+        border: 3px dashed var(--gray-300);
+        border-radius: 20px;
+        padding: 60px 40px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: var(--gray-50);
+    }
+    
+    .upload-zone:hover {
+        border-color: var(--primary-solid);
+        background: #f0f0ff;
+        transform: scale(1.02);
+    }
+    
+    .upload-zone.dragover {
+        border-color: var(--primary-solid);
+        background: #e6e6ff;
+        transform: scale(1.02);
+    }
+    
+    .upload-icon {
+        font-size: 5rem;
+        background: var(--primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 20px;
+    }
+    
+    .upload-zone h3 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--dark);
+        margin-bottom: 10px;
+    }
+    
+    .upload-text {
+        color: var(--gray-600);
+        font-size: 1.1rem;
+        margin-bottom: 20px;
+    }
+    
+    .supported-formats {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 20px;
+    }
+    
+    .format-badge {
+        background: white;
+        border: 2px solid var(--gray-200);
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--gray-700);
+    }
+    
+    .file-name {
+        margin-top: 20px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--primary-solid);
+    }
+    
+    .status-message {
+        padding: 16px 24px;
+        border-radius: 12px;
+        text-align: center;
+        font-weight: 500;
+        animation: fadeInUp 0.4s ease-out;
+    }
+    
+    .status-success {
+        background: #c6f6d5;
+        color: #22543d;
+        border: 2px solid var(--success);
+    }
+    
+    .status-error {
+        background: #fed7d7;
+        color: #742a2a;
+        border: 2px solid var(--danger);
+    }
+    
+    .status-loading {
+        background: #bee3f8;
+        color: #2c5282;
+        border: 2px solid var(--info);
+    }
+</style>
+
+<script>
+const uploadZone = document.getElementById('uploadZone');
+const fileInput = document.getElementById('fileInput');
+const fileName = document.getElementById('fileName');
+const uploadForm = document.getElementById('uploadForm');
+const uploadStatus = document.getElementById('uploadStatus');
+const uploadBtn = document.getElementById('uploadBtn');
+
+// Click to upload
+uploadZone.addEventListener('click', () => fileInput.click());
+
+// Drag and drop
+uploadZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadZone.classList.add('dragover');
+});
+
+uploadZone.addEventListener('dragleave', () => {
+    uploadZone.classList.remove('dragover');
+});
+
+uploadZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadZone.classList.remove('dragover');
+    
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+        fileInput.files = files;
+        updateFileName(files[0]);
+    }
+});
+
+fileInput.addEventListener('change', function() {
+    if (this.files.length > 0) {
+        updateFileName(this.files[0]);
+    }
+});
+
+function updateFileName(file) {
+    const sizeInMB = (file.size / 1024 / 1024).toFixed(2);
+    fileName.innerHTML = `
+        <i class="fas fa-file-alt"></i>
+        ${file.name}
+        <span style="color: var(--gray-600); font-size: 0.9rem; font-weight: 400;">
+            (${sizeInMB} MB)
+        </span>
+    `;
+    uploadBtn.disabled = false;
+}
+
+uploadForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    if (!fileInput.files[0]) {
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('file', fileInput.files[0]);
+    
+    uploadBtn.disabled = true;
+    uploadStatus.innerHTML = `
+        <div class="status-message status-loading">
+            <div class="spinner"></div>
+            <div style="margin-top: 10px;">
+                <i class="fas fa-cog fa-spin"></i> Uploading and analyzing your data...
+            </div>
+        </div>
+    `;
+    
+    try {
+        const response = await fetch('/upload', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            uploadStatus.innerHTML = `
+                <div class="status-message status-success">
+                    <i class="fas fa-check-circle"></i> 
+                    Upload successful! Analyzed ${result.rows.toLocaleString()} rows × ${result.columns} columns
+                    <br><small>Redirecting to dashboard...</small>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                window.location.href = '/dashboard';
+            }, 1500);
+        } else {
+            throw new Error(result.error || 'Upload failed');
+        }
+    } catch (error) {
+        uploadStatus.innerHTML = `
+            <div class="status-message status-error">
+                <i class="fas fa-exclamation-circle"></i> 
+                ${error.message || 'Upload failed. Please try again.'}
+            </div>
+        `;
+        uploadBtn.disabled = false;
+    }
+});
+</script>
+{% endblock %}

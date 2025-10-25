@@ -1,0 +1,415 @@
+{% extends "base.html" %}
+
+{% block header_title %}📊 {{ filename }}{% endblock %}
+{% block header_subtitle %}Comprehensive Data Analysis & Power BI Integration Guide{% endblock %}
+
+{% block content %}
+
+<!-- Dataset Summary Card -->
+<div class="card fade-in-up">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-chart-line"></i>
+            Dataset Summary
+        </h2>
+        <div class="quality-score">
+            <span>Quality Score:</span>
+            <span class="score-value">{{ dataset_summary.data_quality_score }}%</span>
+        </div>
+    </div>
+    
+    <div class="summary-section">
+        <div class="stats-grid">
+            <div>
+                <h4 style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 8px;">Total Records</h4>
+                <p style="font-size: 2rem; font-weight: 700;">{{ "{:,}".format(dataset_summary.overview.total_records) }}</p>
+            </div>
+            <div>
+                <h4 style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 8px;">Total Features</h4>
+                <p style="font-size: 2rem; font-weight: 700;">{{ dataset_summary.overview.total_features }}</p>
+            </div>
+            <div>
+                <h4 style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 8px;">Numeric Features</h4>
+                <p style="font-size: 2rem; font-weight: 700;">{{ dataset_summary.overview.numeric_features }}</p>
+            </div>
+            <div>
+                <h4 style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 8px;">Categorical Features</h4>
+                <p style="font-size: 2rem; font-weight: 700;">{{ dataset_summary.overview.categorical_features }}</p>
+            </div>
+        </div>
+        
+        <div style="margin-top: 32px;">
+            <h3 style="margin-bottom: 16px; color: var(--text-primary);">📋 Recommendations</h3>
+            {% for rec in dataset_summary.recommendations_summary %}
+            <p style="padding: 12px; background: rgba(255, 255, 255, 0.03); border-radius: 8px; margin: 8px 0;">{{ rec }}</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Overview Stats -->
+<div class="stats-grid fade-in-up">
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <i class="fas fa-table"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">{{ "{:,}".format(profile.basic_info.rows) }}</div>
+            <div class="stat-label">Total Rows</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+            <i class="fas fa-columns"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">{{ profile.basic_info.columns }}</div>
+            <div class="stat-label">Columns</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+            <i class="fas fa-hashtag"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">{{ profile.data_types.numeric.count }}</div>
+            <div class="stat-label">Numeric Features</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);">
+            <i class="fas fa-list"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">{{ profile.data_types.categorical.count }}</div>
+            <div class="stat-label">Categorical Features</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">{{ profile.basic_info.missing_percentage }}%</div>
+            <div class="stat-label">Missing Data</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+            <i class="fas fa-database"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">{{ profile.basic_info.memory_usage_mb }} MB</div>
+            <div class="stat-label">Memory Usage</div>
+        </div>
+    </div>
+</div>
+
+<!-- AI Insights Section -->
+<div class="card slide-in-right" style="animation-delay: 0.2s;">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-lightbulb"></i>
+            AI-Powered Insights
+        </h2>
+    </div>
+    
+    <div class="insights-grid">
+        {% for insight in insights.overview %}
+        <div class="insight-card insight-{{ insight.type }}">
+            <div class="insight-icon">{{ insight.icon }}</div>
+            <div class="insight-content">
+                <h4>{{ insight.title }}</h4>
+                <p>{{ insight.message }}</p>
+            </div>
+        </div>
+        {% endfor %}
+        
+        {% for insight in insights.quality %}
+        <div class="insight-card insight-{{ insight.type }}">
+            <div class="insight-icon">{{ insight.icon }}</div>
+            <div class="insight-content">
+                <h4>{{ insight.title }}</h4>
+                <p>{{ insight.message }}</p>
+            </div>
+        </div>
+        {% endfor %}
+        
+        {% for insight in insights.correlations %}
+        <div class="insight-card insight-{{ insight.type }}">
+            <div class="insight-icon">{{ insight.icon }}</div>
+            <div class="insight-content">
+                <h4>{{ insight.title }}</h4>
+                <p>{{ insight.message }}</p>
+            </div>
+        </div>
+        {% endfor %}
+        
+        {% for insight in insights.outliers %}
+        <div class="insight-card insight-{{ insight.type }}">
+            <div class="insight-icon">{{ insight.icon }}</div>
+            <div class="insight-content">
+                <h4>{{ insight.title }}</h4>
+                <p>{{ insight.message }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Power BI Integration Guide -->
+<div class="card slide-in-right powerbi-section" style="animation-delay: 0.3s;">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-chart-pie"></i>
+            Power BI Integration Guide
+        </h2>
+    </div>
+    
+    <div style="margin-bottom: 32px;">
+        <h3 style="color: #f2c443; margin-bottom: 16px;">📊 Recommended Visualizations</h3>
+        {% for visual in powerbi_recommendations.suggested_visuals[:5] %}
+        <div class="powerbi-visual">
+            <h4 style="color: var(--text-primary); margin-bottom: 8px;">
+                <i class="fas fa-chart-bar"></i> {{ visual.type }}
+            </h4>
+            <p style="color: var(--text-secondary); margin-bottom: 8px;">{{ visual.description }}</p>
+            {% if visual.axis %}
+            <p style="font-size: 0.9rem;"><strong>Axis:</strong> {{ visual.axis }} | <strong>Values:</strong> {{ visual.values }}</p>
+            {% elif visual.column %}
+            <p style="font-size: 0.9rem;"><strong>Column:</strong> {{ visual.column }} | <strong>Aggregation:</strong> {{ visual.aggregation }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div style="margin-bottom: 32px;">
+        <h3 style="color: #f2c443; margin-bottom: 16px;">🔢 Sample DAX Measures</h3>
+        {% for measure in powerbi_recommendations.dax_measures[:4] %}
+        <div style="margin-bottom: 20px;">
+            <h4 style="color: var(--text-primary); margin-bottom: 8px;">{{ measure.name }}</h4>
+            <div class="dax-code">{{ measure.dax }}</div>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">{{ measure.description }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div>
+        <h3 style="color: #f2c443; margin-bottom: 16px;">💡 Best Practices</h3>
+        {% for practice in powerbi_recommendations.best_practices %}
+        <div style="padding: 16px; background: rgba(255, 255, 255, 0.03); border-radius: 8px; margin: 12px 0; border-left: 3px solid #f2c443;">
+            <h4 style="color: var(--text-primary); margin-bottom: 6px;">{{ practice.category }}</h4>
+            <p style="color: var(--text-secondary);">{{ practice.tip }}</p>
+            <span style="display: inline-block; padding: 4px 12px; background: rgba(242, 196, 67, 0.2); border-radius: 12px; font-size: 0.8rem; margin-top: 8px;">Priority: {{ practice.priority }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Chart Catalog for Power BI -->
+<div class="card slide-in-right" style="animation-delay: 0.4s;">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-list-ul"></i>
+            Chart Catalog & Column Mapping
+        </h2>
+    </div>
+    
+    <p style="color: var(--text-secondary); margin-bottom: 24px;">
+        Use this catalog to recreate visualizations in Power BI with exact column mappings and DAX measures.
+    </p>
+    
+    <div style="display: grid; gap: 16px;">
+        {% for chart in chart_catalog %}
+        <div style="padding: 20px; background: rgba(255, 255, 255, 0.03); border-radius: 12px; border-left: 4px solid var(--primary);">
+            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                <h4 style="color: var(--text-primary); font-size: 1.1rem;">{{ chart.chart_type }}</h4>
+                <span style="padding: 6px 14px; background: rgba(102, 126, 234, 0.2); border-radius: 16px; font-size: 0.75rem; color: var(--primary); font-weight: 600;">{{ chart.chart_id }}</span>
+            </div>
+            <p style="color: var(--text-secondary); margin-bottom: 12px;">{{ chart.description }}</p>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; font-size: 0.9rem;">
+                <div>
+                    <strong style="color: var(--primary);">Columns Used:</strong>
+                    <p style="color: var(--text-secondary);">{{ chart.columns_used | join(', ') }}</p>
+                </div>
+                <div>
+                    <strong style="color: var(--primary);">Power BI Visual:</strong>
+                    <p style="color: var(--text-secondary);">{{ chart.powerbi_equivalent }}</p>
+                </div>
+                <div>
+                    <strong style="color: var(--primary);">DAX Measure:</strong>
+                    <p style="color: var(--text-secondary);">{{ chart.dax_measure }}</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Distribution Charts -->
+{% if charts.distributions %}
+<div class="card slide-in-right" style="animation-delay: 0.5s;">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-chart-bar"></i>
+            Distribution Analysis
+        </h2>
+    </div>
+    
+    <div class="charts-grid">
+        {% for chart in charts.distributions %}
+        <div class="chart-container" id="{{ chart.id }}"></div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Categorical Charts -->
+{% if charts.categorical %}
+<div class="card slide-in-right" style="animation-delay: 0.6s;">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-chart-pie"></i>
+            Categorical Analysis
+        </h2>
+    </div>
+    
+    <div class="charts-grid">
+        {% for chart in charts.categorical %}
+        <div class="chart-container" id="{{ chart.id }}"></div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Correlation Heatmap -->
+{% if charts.correlation %}
+<div class="card slide-in-right" style="animation-delay: 0.7s;">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-project-diagram"></i>
+            Correlation Analysis
+        </h2>
+    </div>
+    
+    <div class="chart-container-full" id="{{ charts.correlation.id }}"></div>
+</div>
+{% endif %}
+
+<!-- Box Plots -->
+{% if charts.boxplots %}
+<div class="card slide-in-right" style="animation-delay: 0.8s;">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-chart-area"></i>
+            Outlier Detection
+        </h2>
+    </div>
+    
+    <div class="charts-grid">
+        {% for chart in charts.boxplots %}
+        <div class="chart-container" id="{{ chart.id }}"></div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Scatter Matrix -->
+{% if charts.scatter_matrix %}
+<div class="card slide-in-right" style="animation-delay: 0.9s;">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-braille"></i>
+            Relationship Matrix
+        </h2>
+    </div>
+    
+    <div class="chart-container-full" id="{{ charts.scatter_matrix.id }}"></div>
+</div>
+{% endif %}
+
+<!-- Column Details -->
+<div class="card slide-in-right" style="animation-delay: 1s;">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-list-alt"></i>
+            Column Details
+        </h2>
+    </div>
+    
+    <div class="columns-grid">
+        {% for col in profile.column_profiles %}
+        <div class="column-card">
+            <div class="column-header">
+                <h4>{{ col.name }}</h4>
+                <span class="type-badge type-{{ col.type }}">{{ col.type }}</span>
+            </div>
+            
+            <div class="column-stats">
+                <div class="stat-row">
+                    <span class="stat-label">Missing:</span>
+                    <span class="stat-value">{{ col.missing }} ({{ col.missing_pct }}%)</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Unique:</span>
+                    <span class="stat-value">{{ col.unique }} ({{ col.unique_pct }}%)</span>
+                </div>
+                
+                {% if col.type == 'numeric' %}
+                <div class="stat-row">
+                    <span class="stat-label">Range:</span>
+                    <span class="stat-value">{{ "%.2f"|format(col.stats.min) }} - {{ "%.2f"|format(col.stats.max) }}</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Mean:</span>
+                    <span class="stat-value">{{ "%.2f"|format(col.stats.mean) }}</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Std Dev:</span>
+                    <span class="stat-value">{{ "%.2f"|format(col.stats.std) }}</span>
+                </div>
+                {% if col.outliers > 0 %}
+                <div class="stat-row warning">
+                    <span class="stat-label">⚠️ Outliers:</span>
+                    <span class="stat-value">{{ col.outliers }} ({{ col.outliers_pct }}%)</span>
+                </div>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+    <div class="footer-content">
+        <h3>🚀 Data Insights Pro</h3>
+        <p>
+            This powerful data analysis web application was crafted with precision and passion by 
+            <strong>Harsh Yadav</strong>
+        </p>
+        <p>
+            <i class="fas fa-envelope"></i> 
+            <a href="mailto:harshyadav2893@gmail.com">harshyadav2893@gmail.com</a>
+        </p>
+        <p style="margin-top: 24px; font-size: 0.9rem; opacity: 0.7;">
+            Built with Flask, Plotly, and cutting-edge data science libraries
+        </p>
+    </div>
+</div>
+
+<!-- Pass server data to JavaScript -->
+<script id="chart-data" type="application/json">
+    {{ charts | tojson | safe }}
+</script>
+
+<!-- Load external JavaScript -->
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+{% endblock %}
